@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختصار الفاليديشن</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  direction: rtl;
+  background: #f7f7f7;
+  margin: 0;
+  padding: 20px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.container {
+  max-width: 520px;
+  margin: auto;
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 6px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+.field-group {
+  margin-bottom: 18px;
+}
+
+label {
+  font-weight: bold;
+  display: block;
+  margin-bottom: 6px;
+}
+
+textarea {
+  width: 100%;
+  padding: 8px;
+  font-size: 14px;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+button {
+  margin-top: 8px;
+  padding: 8px 16px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.copy-alert {
+  margin-top: 8px;
+  color: green;
+  font-weight: bold;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+footer.signature {
+  text-align: center;
+  font-size: 13px;
+  color: #666;
+  margin-top: auto;
+  padding: 15px 0;
+  border-top: 1px solid #ddd;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>اختصار الفاليديشن</h2>
+
+  <div class="field-group">
+    <label>الصق الفاليديشن (Ctrl + V):</label>
+    <textarea id="rawData" rows="12" placeholder="الصق البيانات هنا باستخدام Ctrl + V"></textarea>
+  </div>
+
+  <div class="field-group">
+    <label>الناتج:</label>
+    <textarea id="cleanResult" rows="8" readonly></textarea>
+    <button onclick="copyResult()">نسخ الناتج</button>
+    <div id="copyAlert" class="copy-alert">تم النسخ</div>
+  </div>
+</div>
+
+<footer class="signature">
+  Abdullah Abdulaziz Al-Harbi — 61992
+</footer>
+
+<script>
+const input = document.getElementById("rawData");
+const output = document.getElementById("cleanResult");
+const alertBox = document.getElementById("copyAlert");
+
+/* يمسح قبل أي لصق */
+input.addEventListener("paste", () => {
+  input.value = "";
+});
+
+/* ينفذ مباشرة بعد اللصق */
+input.addEventListener("input", cleanData);
+
+function cleanData() {
+  const text = input.value;
+
+  const lines = text
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(Boolean);
+
+  const allowedKeys = [
+    "First Name(Arabic)",
+    "First Name(English)",
+    "ID Number",
+    "ID Type"
+  ];
+
+  let result = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    if (allowedKeys.includes(lines[i]) && lines[i + 1]) {
+      result.push(lines[i]);
+      result.push(lines[i + 1]);
+    }
+  }
+
+  output.value = result.join("\n");
+}
+
+function copyResult() {
+  output.select();
+  output.setSelectionRange(0, 99999);
+  document.execCommand("copy");
+
+  alertBox.style.opacity = 1;
+  setTimeout(() => {
+    alertBox.style.opacity = 0;
+  }, 2000);
+}
+</script>
+
+</body>
+</html>
